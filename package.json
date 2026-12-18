@@ -7,13 +7,14 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js && node --check db.js",
-    "lint": "node --check server.js && node --check db.js"
+    "build": "node --check app.js && node --check server.js && node --check db.js && node --check netlify/functions/server.js",
+    "lint": "node --check app.js && node --check server.js && node --check db.js && node --check netlify/functions/server.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
+    "cookie-session": "^2.1.1",
     "ejs": "^3.1.10",
     "express": "^4.21.2",
-    "express-session": "^1.18.1"
+    "serverless-http": "^4.0.0"
   }
 }
