@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Halaman Pelanggan - Najwa Beauty Salon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="pelanggan.css">
+</head>
+<body class="cst">
+
+<nav class="nav">
+    <div class="nav-in">
+        <a class="brand" href="index.php"><i class="fa-solid fa-spa"></i>Najwa Beauty Salon</a>
+        <div class="links" id="links">
+            <a href="#dashboard" class="on"><i class="fa-solid fa-house"></i> Dashboard</a>
+            <a href="#booking"><i class="fa-solid fa-calendar-plus"></i> Booking</a>
+            <a href="#riwayat"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Booking</a>
+        </div>
+        <div class="nav-right">
+            <button class="profile" id="profileBtn" aria-haspopup="true">
+                <span class="avatar"><%= initial %></span>
+                <span class="pname"><%= nama %></span>
+                <i class="fa-solid fa-chevron-down" style="font-size:11px;color:var(--muted)"></i>
+            </button>
+            <div class="dropdown" id="profileMenu">
+                <a href="logout.php"><i class="fa-solid fa-right-from-bracket"></i>Keluar</a>
+            </div>
+            <button class="burger" id="burger" aria-label="Buka menu"><i class="fa-solid fa-bars"></i></button>
+        </div>
+    </div>
+</nav>
+
+<main class="container">
+    <section id="dashboard">
+        <div class="hero">
+            <h1>Hai, <%= nama %></h1>
+            <p>Pilih perawatan dan jadwal yang kamu inginkan. Jam operasional 09.00–17.00 WIB.</p>
+        </div>
+        <div class="stats">
+            <div class="stat s1"><span class="ic"><i class="fa-solid fa-calendar-check"></i></span><div><strong><%= cTotal %></strong><span>Total booking</span></div></div>
+            <div class="stat s2"><span class="ic"><i class="fa-solid fa-hourglass-half"></i></span><div><strong><%= cWait %></strong><span>Menunggu konfirmasi</span></div></div>
+            <div class="stat s3"><span class="ic"><i class="fa-solid fa-circle-check"></i></span><div><strong><%= cDone %></strong><span>Perawatan selesai</span></div></div>
+        </div>
+    </section>
+
+    <% if (msg) { %><div class="alert success"><%= msg %></div><% } %>
+    <% if (err) { %><div class="alert"><%= err %></div><% } %>
+
+    <section id="booking">
+        <div class="section-head" style="margin-top:0"><h2>Form Booking</h2><p>Isi data di bawah, lalu kirim. Admin akan mengonfirmasi booking kamu.</p></div>
+        <div class="book">
+            <div class="card">
+                <form method="post" id="formBooking">
+                    <input type="hidden" name="booking" value="1">
+                    <div class="field">
+                        <label for="treatment">Pilih treatment</label>
+                        <select name="treatment_id" id="treatment" required>
+                            <option value="">-- Pilih treatment --</option>
+                            <% for (const t of treatments) { %>
+                                <option value="<%= t.id %>"
+                                    data-harga="<%= rupiah(t.harga) %>"
+                                    data-durasi="<%= t.durasi %>"
+                                    <%= oldT === t.id ? 'selected' : '' %>>
+                                    <%= t.nama %> — <%= rupiah(t.harga) %> (<%= t.durasi %> menit)
+                                </option>
+                            <% } %>
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="field">
+                            <label for="tanggal">Tanggal booking</label>
+                            <input type="date" name="tanggal" id="tanggal" min="<%= today %>" value="<%= oldTgl %>" required>
+                        </div>
+                        <div class="field">
+                            <label for="jam">Jam tersedia</label>
+                            <select name="jam" id="jam" required>
+                                <option value="">Pilih tanggal terlebih dahulu</option>
+                                <% for (let h = 9; h <= 16; h++) { const slot = String(h).padStart(2, '0') + ':00'; %>
+                                    <option value="<%= slot %>"><%= slot %> WIB</option>
+                                <% } %>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="catatan">Catatan (opsional)</label>
+                        <textarea name="catatan" id="catatan" placeholder="Contoh: ingin model rambut tertentu..."><%= oldCat %></textarea>
+                    </div>
+                    <button class="btn btn-submit"><i class="fa-solid fa-paper-plane"></i>Kirim Booking</button>
+                    <p class="note">Jam diperiksa kembali saat booking dikirim. Setiap slot hanya menerima satu booking.</p>
+                </form>
+            </div>
+            <aside class="card summary">
+                <h3>Ringkasan pilihan</h3>
+                <dl>
+                    <dt>Treatment</dt><dd id="sumNama">Belum dipilih</dd>
+                    <dt>Durasi</dt><dd id="sumDurasi">-</dd>
+                    <dt>Harga</dt><dd class="price" id="sumHarga">-</dd>
+                </dl>
+            </aside>
+        </div>
+    </section>
+
+    <section id="treatments">
+        <div class="section-head"><h2>Daftar Harga Treatment</h2><p>Pilih perawatan favoritmu.</p></div>
+        <div class="grid">
+            <% for (const t of treatments) { %>
+                <div class="tcard">
+                    <div class="ic"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                    <h3><%= t.nama %></h3>
+                    <p><%= t.deskripsi %></p>
+                    <div class="meta">
+                        <span class="price"><%= rupiah(t.harga) %></span>
+                        <span class="dur"><i class="fa-regular fa-clock"></i> <%= t.durasi %> menit</span>
+                    </div>
+                    <button type="button" class="btn btn-light pilih" data-id="<%= t.id %>">Pilih treatment</button>
+                </div>
+            <% } %>
+            <% if (!treatments.length) { %><p class="note">Belum ada treatment yang tersedia.</p><% } %>
+        </div>
+    </section>
+
+    <section id="riwayat">
+        <div class="section-head"><h2>Riwayat Booking</h2><p>Semua booking yang pernah kamu buat.</p></div>
+        <div class="table-card">
+            <table class="tbl">
+                <thead><tr><th>No.</th><th>Treatment</th><th>Tanggal</th><th>Jam</th><th>Harga</th><th>Status</th></tr></thead>
+                <tbody>
+                <% myBookings.forEach((b, i) => { %>
+                    <tr>
+                        <td><%= i + 1 %></td>
+                        <td><%= b.treatment %></td>
+                        <td><%= formatDate(b.tanggal) %></td>
+                        <td><%= String(b.jam).slice(0, 5) %></td>
+                        <td><%= rupiah(b.harga) %></td>
+                        <td><span class="badge <%= badgeMap[b.status] || 'b-info' %>"><%= b.status %></span></td>
+                    </tr>
+                <% }) %>
+                <% if (!myBookings.length) { %>
+                    <tr><td colspan="6" class="empty">Belum ada booking. Buat booking pertamamu di atas.</td></tr>
+                <% } %>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script>
+const tanggalInput = document.querySelector('input[name="tanggal"]');
+const jamSelect = document.getElementById('jam');
+const oldJam = <%- JSON.stringify(oldJam) %>;
+
+async function cekJam() {
+    if (!tanggalInput.value) { jamSelect.innerHTML = '<option value="">Pilih tanggal terlebih dahulu</option>'; return; }
+    jamSelect.innerHTML = '<option value="">Memeriksa jadwal...</option>';
+    try {
+        const response = await fetch('availability.php?tanggal=' + encodeURIComponent(tanggalInput.value));
+        const booked = await response.json();
+        jamSelect.innerHTML = '<option value="">-- Pilih jam tersedia --</option>';
+        for (let h = 9; h <= 16; h++) {
+            const slot = String(h).padStart(2, '0') + ':00';
+            const opt = document.createElement('option');
+            opt.value = slot;
+            opt.textContent = slot + ' WIB' + (booked.includes(slot) ? ' (Sudah dipesan)' : '');
+            opt.disabled = booked.includes(slot);
+            jamSelect.appendChild(opt);
+        }
+        if (oldJam && !booked.includes(oldJam)) jamSelect.value = oldJam;
+    } catch (err) { jamSelect.innerHTML = '<option value="">Gagal memuat jadwal</option>'; }
+}
+tanggalInput.addEventListener('change', cekJam);
+if (tanggalInput.value) cekJam();
+
+/* Ringkasan treatment + tombol "Pilih treatment" */
+const tSel = document.getElementById('treatment');
+function updateSummary() {
+    const o = tSel.options[tSel.selectedIndex];
+    const ok = o && o.value;
+    document.getElementById('sumNama').textContent = ok ? o.textContent.split(' — ')[0].trim() : 'Belum dipilih';
+    document.getElementById('sumDurasi').textContent = ok ? o.dataset.durasi + ' menit' : '-';
+    document.getElementById('sumHarga').textContent = ok ? o.dataset.harga : '-';
+}
+tSel.addEventListener('change', updateSummary);
+updateSummary();
+document.querySelectorAll('.pilih').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        tSel.value = btn.dataset.id; updateSummary();
+        document.getElementById('booking').scrollIntoView();
+        tSel.focus();
+    });
+});
+
+/* Navbar */
+const links = document.getElementById('links');
+document.getElementById('burger').onclick = function () { links.classList.toggle('open'); };
+links.addEventListener('click', function () { links.classList.remove('open'); });
+const pm = document.getElementById('profileMenu');
+document.getElementById('profileBtn').onclick = function (ev) { ev.stopPropagation(); pm.classList.toggle('show'); };
+document.addEventListener('click', function () { pm.classList.remove('show'); });
+</script>
+</body>
+</html>

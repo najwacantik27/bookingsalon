@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title><%= titles[tab][0] %> - Admin Najwa Beauty Salon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="adm">
+
+<aside class="sidebar" id="sidebar">
+    <a class="brand" href="admin.php">
+        <span class="brand-logo"><i class="fa-solid fa-spa"></i></span>
+        <span><b>Najwa Beauty Salon</b><small>ADMIN PANEL</small></span>
+    </a>
+    <div class="account">
+        <span class="avatar"><%= initial %></span>
+        <div><b><%= adminName %></b><span>Administrator</span></div>
+    </div>
+    <nav class="menu">
+        <% for (const item of menu) { %>
+            <a class="<%= tab === item.key ? 'active' : '' %>" href="<%= item.href %>">
+                <i class="fa-solid <%= item.icon %>"></i><%= item.label %>
+            </a>
+        <% } %>
+    </nav>
+    <div class="side-foot">
+        <a href="logout.php"><i class="fa-solid fa-right-from-bracket"></i>Keluar</a>
+    </div>
+</aside>
+<div class="overlay" id="overlay"></div>
+
+<div class="content">
+    <header class="topbar">
+        <button class="icon-btn" id="toggle" aria-label="Buka atau tutup menu"><i class="fa-solid fa-bars"></i></button>
+        <div class="crumb">Admin / <b><%= titles[tab][0] %></b></div>
+        <div class="top-right">
+            <button class="profile" id="profileBtn" aria-haspopup="true">
+                <span class="avatar"><%= initial %></span>
+                <span class="pname"><%= adminName %></span>
+                <i class="fa-solid fa-chevron-down" style="font-size:11px;color:var(--muted)"></i>
+            </button>
+            <div class="dropdown" id="profileMenu">
+                <a href="logout.php"><i class="fa-solid fa-right-from-bracket"></i>Keluar</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <div class="page-head">
+            <h1><%= titles[tab][0] %></h1>
+            <p><%= titles[tab][1] %></p>
+        </div>
+
+        <% if (msg) { %><div class="alert success"><%= msg %></div><% } %>
+        <% if (err) { %><div class="alert"><%= err %></div><% } %>
+
+<% if (tab === 'dashboard') { %>
+        <div class="stats">
+            <div class="stat s1"><span class="ic"><i class="fa-solid fa-calendar-check"></i></span><div><strong><%= stats.total %></strong><span>Total Booking</span></div></div>
+            <div class="stat s2"><span class="ic"><i class="fa-solid fa-hourglass-half"></i></span><div><strong><%= stats.pending %></strong><span>Booking Menunggu</span></div></div>
+            <div class="stat s3"><span class="ic"><i class="fa-solid fa-users"></i></span><div><strong><%= stats.customers %></strong><span>Total Pelanggan</span></div></div>
+            <div class="stat s4"><span class="ic"><i class="fa-solid fa-spa"></i></span><div><strong><%= stats.activeTreat %></strong><span>Treatment Aktif</span></div></div>
+        </div>
+        <div class="section-head">
+            <h2>Booking Terbaru</h2>
+            <a class="btn btn-light btn-sm" href="admin.php?tab=bookings">Lihat semua</a>
+        </div>
+<% } %>
+
+<% if (tab === 'dashboard' || tab === 'bookings') { %>
+        <div class="table-card">
+            <table class="tbl">
+                <thead>
+                <tr><th>Pelanggan</th><th>Treatment</th><th>Tanggal</th><th>Jam</th><th>Status</th><th>Ubah status</th></tr>
+                </thead>
+                <tbody>
+                <% for (const b of displayedBookings) { %>
+                    <tr>
+                        <td><%= b.pelanggan %><span class="muted"><%= b.no_hp %></span></td>
+                        <td><%= b.treatment %></td>
+                        <td><%= formatDate(b.tanggal) %></td>
+                        <td><%= String(b.jam).slice(0, 5) %></td>
+                        <td><span class="badge <%= badgeMap[b.status] || 'b-info' %>"><%= b.status %></span></td>
+                        <td>
+                            <form method="post" class="status-form">
+                                <input type="hidden" name="update_booking" value="1">
+                                <input type="hidden" name="id" value="<%= b.id %>">
+                                <select name="status" aria-label="Status booking">
+                                    <% for (const st of statuses) { %>
+                                        <option <%= b.status === st ? 'selected' : '' %>><%= st %></option>
+                                    <% } %>
+                                </select>
+                                <button class="btn btn-sm">Simpan</button>
+                            </form>
+                        </td>
+                    </tr>
+                <% } %>
+                <% if (!bookings.length) { %>
+                    <tr><td colspan="6" class="empty">Belum ada booking.</td></tr>
+                <% } %>
+                </tbody>
+            </table>
+        </div>
+<% } %>
+
+<% if (tab === 'treatments') { %>
+        <div class="card">
+            <h2><%= edit ? 'Edit Treatment' : 'Tambah Treatment' %></h2>
+            <form method="post">
+                <input type="hidden" name="<%= edit ? 'update_treatment' : 'add_treatment' %>" value="1">
+                <% if (edit) { %><input type="hidden" name="id" value="<%= edit.id %>"><% } %>
+                <div class="form-grid">
+                    <div class="field"><label>Nama treatment</label>
+                        <input name="nama" required value="<%= edit ? edit.nama : '' %>"></div>
+                    <div class="field"><label>Harga (Rp)</label>
+                        <input type="number" name="harga" min="0" required value="<%= edit ? edit.harga : '' %>"></div>
+                    <div class="field"><label>Durasi (menit)</label>
+                        <input type="number" name="durasi" min="1" required value="<%= edit ? edit.durasi : 60 %>"></div>
+                    <% if (edit) { %>
+                    <div class="field"><label>Status</label>
+                        <select name="aktif">
+                            <option value="1" <%= edit.aktif ? 'selected' : '' %>>Aktif</option>
+                            <option value="0" <%= !edit.aktif ? 'selected' : '' %>>Nonaktif</option>
+                        </select></div>
+                    <% } %>
+                </div>
+                <div class="field"><label>Deskripsi</label>
+                    <textarea name="deskripsi"><%= edit ? edit.deskripsi : '' %></textarea></div>
+                <button class="btn"><i class="fa-solid fa-floppy-disk"></i>Simpan</button>
+                <% if (edit) { %><a class="btn btn-light" href="admin.php?tab=treatments">Batal</a><% } %>
+            </form>
+        </div>
+
+        <div class="table-card">
+            <table class="tbl">
+                <thead><tr><th>Nama</th><th>Harga</th><th>Durasi</th><th>Status</th><th>Aksi</th></tr></thead>
+                <tbody>
+                <% for (const t of treatments) { %>
+                    <tr>
+                        <td><%= t.nama %></td>
+                        <td><%= rupiah(t.harga) %></td>
+                        <td><%= t.durasi %> menit</td>
+                        <td><span class="badge <%= t.aktif ? 'b-ok' : 'b-bad' %>"><%= t.aktif ? 'Aktif' : 'Nonaktif' %></span></td>
+                        <td><a class="btn btn-light btn-sm" href="admin.php?tab=treatments&edit=<%= t.id %>"><i class="fa-solid fa-pen"></i>Edit</a></td>
+                    </tr>
+                <% } %>
+                <% if (!treatments.length) { %>
+                    <tr><td colspan="5" class="empty">Belum ada treatment.</td></tr>
+                <% } %>
+                </tbody>
+            </table>
+        </div>
+<% } %>
+
+<% if (tab === 'customers') { %>
+        <div class="table-card">
+            <table class="tbl">
+                <thead><tr><th>Nama</th><th>Username</th><th>No. HP</th><th>Total Booking</th><th>Terdaftar</th></tr></thead>
+                <tbody>
+                <% for (const c of customersList) { %>
+                    <tr>
+                        <td><%= c.nama %></td>
+                        <td><%= c.username %></td>
+                        <td><%= c.no_hp %></td>
+                        <td><%= c.jumlah_booking %></td>
+                        <td><%= formatDate(c.dibuat_pada) %></td>
+                    </tr>
+                <% } %>
+                <% if (!customersList.length) { %>
+                    <tr><td colspan="5" class="empty">Belum ada pelanggan.</td></tr>
+                <% } %>
+                </tbody>
+            </table>
+        </div>
+<% } %>
+    </main>
+</div>
+
+<script>
+(function () {
+    var b = document.body;
+    var toggle = document.getElementById('toggle');
+    var overlay = document.getElementById('overlay');
+
+    toggle.addEventListener('click', function () {
+        b.classList.toggle('open');
+    });
+
+    overlay.addEventListener('click', function () {
+        b.classList.remove('open');
+    });
+
+    var m = document.getElementById('profileMenu');
+    var profileBtn = document.getElementById('profileBtn');
+
+    profileBtn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        m.classList.toggle('show');
+    });
+
+    document.addEventListener('click', function () {
+        m.classList.remove('show');
+    });
+})();
+</script>
+</body>
+</html>

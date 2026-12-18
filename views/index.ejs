@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Najwa Beauty Salon</title>
+<meta name="description" content="Aplikasi reservasi dan manajemen treatment untuk Najwa Beauty Salon.">
+<meta property="og:title" content="Najwa Beauty Salon">
+<meta property="og:description" content="Aplikasi reservasi dan manajemen treatment untuk Najwa Beauty Salon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="index.css">
+</head>
+<body class="lp">
+
+<nav class="nav">
+    <div class="nav-in">
+        <a class="brand" href="index.php"><i class="fa-solid fa-spa"></i>Najwa Beauty Salon</a>
+        <div class="links" id="links">
+            <a href="#beranda">Beranda</a>
+            <a href="#treatment">Treatment</a>
+            <a href="#tentang">Tentang Kami</a>
+            <a href="#kontak">Kontak</a>
+        </div>
+        <div class="nav-right">
+            <% if (user) { %>
+                <a class="btn btn-light hide-s" href="<%= bookUrl %>"><i class="fa-regular fa-user"></i><%= user.nama || 'Akun' %></a>
+            <% } else { %>
+                <a class="btn btn-light hide-s" href="login.php">Login</a>
+            <% } %>
+            <a class="btn" href="<%= bookUrl %>">Booking Sekarang</a>
+            <button class="burger" id="burger" aria-label="Buka menu"><i class="fa-solid fa-bars"></i></button>
+        </div>
+    </div>
+</nav>
+
+<main>
+    <div class="wrap">
+        <section class="hero" id="beranda">
+            <div>
+                <span class="label">BEAUTY &amp; SELF CARE</span>
+                <h1>Reveal Your Natural Beauty.</h1>
+                <p>Rasakan pengalaman perawatan kecantikan yang nyaman dan menyenangkan bersama Najwa Beauty Salon.</p>
+                <div class="actions">
+                    <a class="btn" href="<%= bookUrl %>">Booking Sekarang</a>
+                    <a class="btn btn-light" href="#treatment">Lihat Treatment</a>
+                </div>
+            </div>
+            <div class="photo">
+                <% if (heroImg) { %>
+                    <img src="<%= heroImg %>" alt="Perawatan kecantikan di Najwa Beauty Salon">
+                <% } else { %>
+                    <i class="fa-solid fa-spa"></i>
+                <% } %>
+            </div>
+        </section>
+
+        <section class="sec" id="treatment">
+            <div class="head">
+                <h2>Discover Our Treatments</h2>
+                <p>Berbagai pilihan perawatan untuk membantu kamu merawat dan menjaga kecantikan.</p>
+            </div>
+            <div class="grid">
+                <% for (const t of treatments) { %>
+                    <article class="card">
+                        <div class="ic"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                        <h3><%= t.nama %></h3>
+                        <p><%= t.deskripsi %></p>
+                        <div class="meta">
+                            <span class="price"><%= rupiah(t.harga) %></span>
+                            <span class="dur"><i class="fa-regular fa-clock"></i> <%= t.durasi %> menit</span>
+                        </div>
+                        <a class="btn" href="<%= bookUrl %>">Booking</a>
+                    </article>
+                <% } %>
+            </div>
+            <% if (!treatments.length) { %><p class="empty">Belum ada treatment yang tersedia.</p><% } %>
+        </section>
+
+        <section class="sec" id="tentang">
+            <div class="about">
+                <div class="photo">
+                    <% if (aboutImg) { %>
+                        <img src="<%= aboutImg %>" alt="Suasana Najwa Beauty Salon">
+                    <% } else { %>
+                        <i class="fa-solid fa-heart"></i>
+                    <% } %>
+                </div>
+                <div>
+                    <h2>Your Beauty, Our Priority.</h2>
+                    <p>Najwa Beauty Salon menyediakan berbagai perawatan kecantikan dengan suasana yang nyaman.</p>
+                    <p>Pilih treatment, tentukan jadwal, lalu kirim booking secara online kapan saja. Admin akan mengonfirmasi jadwalmu.</p>
+                </div>
+            </div>
+            <div class="feats">
+                <div class="card feat"><div class="ic"><i class="fa-solid fa-couch"></i></div><h3>Pelayanan yang nyaman</h3><p>Perawatan dalam suasana yang tenang.</p></div>
+                <div class="card feat"><div class="ic"><i class="fa-solid fa-spa"></i></div><h3>Pilihan treatment</h3><p>Beragam layanan sesuai kebutuhanmu.</p></div>
+                <div class="card feat"><div class="ic"><i class="fa-solid fa-calendar-check"></i></div><h3>Reservasi online</h3><p>Booking dari perangkat mana pun.</p></div>
+                <div class="card feat"><div class="ic"><i class="fa-regular fa-clock"></i></div><h3>Jadwal yang praktis</h3><p>Lihat jam yang masih tersedia.</p></div>
+            </div>
+        </section>
+
+        <section class="sec">
+            <div class="cta">
+                <h2>Time to Pamper Yourself.</h2>
+                <p>Jadwalkan perawatan favoritmu dengan mudah melalui sistem booking online Najwa Beauty Salon.</p>
+                <a class="btn" href="<%= bookUrl %>">Booking Sekarang</a>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer class="footer" id="kontak">
+    <div class="wrap">
+        <div class="f-grid">
+            <div>
+                <a class="brand" href="index.php"><i class="fa-solid fa-spa"></i>Najwa Beauty Salon</a>
+                <p style="margin-top:12px">Perawatan kecantikan dengan reservasi online yang mudah.</p>
+            </div>
+            <div>
+                <h4>Navigasi</h4>
+                <ul>
+                    <li><a href="#beranda">Beranda</a></li>
+                    <li><a href="#treatment">Treatment</a></li>
+                    <li><a href="#tentang">Tentang Kami</a></li>
+                    <li><a href="<%= bookUrl %>">Booking</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Kontak</h4>
+                <ul>
+                    <% if (kontak.alamat) { %><li><i class="fa-solid fa-location-dot"></i> <%= kontak.alamat %></li><% } %>
+                    <% if (kontak.telepon) { %><li><i class="fa-solid fa-phone"></i> <%= kontak.telepon %></li><% } %>
+                    <% if (kontak.email) { %><li><i class="fa-regular fa-envelope"></i> <%= kontak.email %></li><% } %>
+                    <% if (!hasKontak) { %><li>Hubungi kami melalui sistem booking online.</li><% } %>
+                </ul>
+            </div>
+        </div>
+        <div class="copy">© <%= year %> Najwa Beauty Salon</div>
+    </div>
+</footer>
+
+<script>
+var links = document.getElementById('links');
+document.getElementById('burger').onclick = function () { links.classList.toggle('open'); };
+links.addEventListener('click', function () { links.classList.remove('open'); });
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daftar Pelanggan - Najwa Beauty Salon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="auth">
+<div class="split">
+    <aside class="side">
+        <% if (authImg) { %><img src="<%= authImg %>" alt=""><% } %>
+        <i class="fa-solid fa-spa deco"></i>
+        <div class="side-in">
+            <div class="name"><i class="fa-solid fa-spa"></i>Najwa Beauty Salon</div>
+            <h2>Your Beauty, Our Priority.</h2>
+            <p>Buat akun untuk memesan perawatan secara online.</p>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="box">
+            <a class="logo" href="index.php"><i class="fa-solid fa-spa"></i>Najwa Beauty Salon</a>
+            <h1>Daftar Pelanggan</h1>
+            <p class="sub">Isi data di bawah untuk membuat akun.</p>
+
+            <% if (error) { %>
+                <div class="alert" role="alert"><i class="fa-solid fa-circle-exclamation"></i><span><%= error %></span></div>
+            <% } %>
+
+            <form method="post" autocomplete="on">
+                <div class="field">
+                    <label for="nama">Nama lengkap</label>
+                    <input type="text" id="nama" name="nama" required autocomplete="name" value="<%= nama %>">
+                </div>
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required autocomplete="username" value="<%= username %>">
+                </div>
+                <div class="field">
+                    <label for="no_hp">Nomor HP</label>
+                    <input type="tel" id="no_hp" name="no_hp" autocomplete="tel" inputmode="tel" value="<%= hp %>">
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <div class="pw">
+                        <input type="password" id="password" name="password" minlength="6" required autocomplete="new-password">
+                        <button type="button" id="tgl" aria-label="Tampilkan password"><i class="fa-regular fa-eye"></i></button>
+                    </div>
+                    <span class="hint">Minimal 6 karakter.</span>
+                </div>
+                <button class="btn">Daftar</button>
+            </form>
+
+            <p class="alt">Sudah punya akun? <a href="login.php">Masuk</a></p>
+            <a class="back" href="index.php"><i class="fa-solid fa-arrow-left"></i> Kembali ke beranda</a>
+        </div>
+    </main>
+</div>
+<script>
+var pw = document.getElementById('password'), tgl = document.getElementById('tgl');
+tgl.onclick = function () {
+    var show = pw.type === 'password';
+    pw.type = show ? 'text' : 'password';
+    tgl.innerHTML = '<i class="fa-regular ' + (show ? 'fa-eye-slash' : 'fa-eye') + '"></i>';
+    tgl.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
+};
+</script>
+</body>
+</html>
